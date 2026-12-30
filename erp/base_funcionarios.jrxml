@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BaseFuncionarios" pageWidth="1320" pageHeight="595" orientation="Landscape" columnWidth="1320" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isIgnorePagination="true">
+<queryString><![CDATA[SELECT TO_CHAR(FUN.CODEMP) AS CODEMP,
+       TO_CHAR(FUN.CODFUNC) AS CODFUNC,
+       FUN.NOMEFUNC AS NOMEFUNC,
+       TO_CHAR(FUN.DTADM, 'DD/MM/YYYY') AS DTADM,
+       CAR.DESCRCARGO AS DESCRCARGO,
+       CASE TO_NUMBER(FUN.SITUACAO)
+         WHEN 0 THEN '0 - DEMITIDO'
+         WHEN 1 THEN 'ATIVIDADE NORMAL'
+         WHEN 3 THEN 'AFASTADO POR ACIDENTE DE TRABALHO'
+         WHEN 6 THEN 'AFASTADO POR DOENÇA'
+         WHEN 8 THEN 'TRANSFERIDO'
+         WHEN 9 THEN 'APOSENTADORIA POR INVALIDEZ'
+         ELSE 'AFASTADO' END AS SITUACAO,
+       FORMATAR_CPF_CNPJ(FUN.CPF) AS CPF
+FROM TFPFUN FUN
+     LEFT JOIN TFPCAR CAR ON FUN.CODCARGO = CAR.CODCARGO
+ORDER BY FUN.CODEMP, FUN.CODFUNC]]></queryString>
+<field name="CODEMP" class="java.lang.String"/>
+<field name="CODFUNC" class="java.lang.String"/>
+<field name="NOMEFUNC" class="java.lang.String"/>
+<field name="DTADM" class="java.lang.String"/>
+<field name="DESCRCARGO" class="java.lang.String"/>
+<field name="SITUACAO" class="java.lang.String"/>
+<field name="CPF" class="java.lang.String"/>
+<title><band height="16">
+<staticText><reportElement x="0" y="0" width="60" height="16"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Empresa]]></text></staticText>
+<staticText><reportElement x="60" y="0" width="60" height="16"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Código]]></text></staticText>
+<staticText><reportElement x="120" y="0" width="420" height="16"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Funcionário]]></text></staticText>
+<staticText><reportElement x="540" y="0" width="80" height="16"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Admissão]]></text></staticText>
+<staticText><reportElement x="620" y="0" width="340" height="16"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Cargo]]></text></staticText>
+<staticText><reportElement x="960" y="0" width="260" height="16"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[Situação]]></text></staticText>
+<staticText><reportElement x="1220" y="0" width="100" height="16"/><textElement><font size="8" isBold="true"/></textElement><text><![CDATA[CPF]]></text></staticText>
+</band></title>
+<detail><band height="14">
+<textField isBlankWhenNull="true"><reportElement x="0" y="0" width="60" height="14"/><textElement><font size="8"/></textElement><textFieldExpression class="java.lang.String"><![CDATA[$F{CODEMP}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true"><reportElement x="60" y="0" width="60" height="14"/><textElement><font size="8"/></textElement><textFieldExpression class="java.lang.String"><![CDATA[$F{CODFUNC}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true"><reportElement x="120" y="0" width="420" height="14"/><textElement><font size="8"/></textElement><textFieldExpression class="java.lang.String"><![CDATA[$F{NOMEFUNC}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true"><reportElement x="540" y="0" width="80" height="14"/><textElement><font size="8"/></textElement><textFieldExpression class="java.lang.String"><![CDATA[$F{DTADM}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true"><reportElement x="620" y="0" width="340" height="14"/><textElement><font size="8"/></textElement><textFieldExpression class="java.lang.String"><![CDATA[$F{DESCRCARGO}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true"><reportElement x="960" y="0" width="260" height="14"/><textElement><font size="8"/></textElement><textFieldExpression class="java.lang.String"><![CDATA[$F{SITUACAO}]]></textFieldExpression></textField>
+<textField isBlankWhenNull="true"><reportElement x="1220" y="0" width="100" height="14"/><textElement><font size="8"/></textElement><textFieldExpression class="java.lang.String"><![CDATA[$F{CPF}]]></textFieldExpression></textField>
+</band></detail>
+</jasperReport>
