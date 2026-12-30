@@ -1,0 +1,9 @@
+# Dados reais nunca entram no repositório
+*.xlsx
+*.xls
+*.jpg
+*.jpeg
+*.png
+*.pdf
+.env
+node_modules/

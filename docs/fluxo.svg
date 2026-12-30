@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1200" height="560" fill="#5b3f86"/>
+<text x="60" y="84" font-size="40" font-weight="700" fill="#fff">Automação de Crachás</text>
+<text x="60" y="122" font-size="21" fill="#e4dbf3">Do formulário ao pedido na gráfica</text>
+<rect x="60" y="160" width="1080" height="340" rx="14" fill="#fff"/>
+<g font-size="17" font-weight="600" fill="#57606a"><text x="90" y="202">Nome</text><text x="400" y="202">Função</text><text x="640" y="202">Filial</text><text x="895" y="202">Resultado</text></g>
+<path d="M60 222h1080" stroke="#d0d7de"/><g font-size="18" fill="#1f2328"><text x="90" y="262">ANA EXEMPLO DE SOUZA</text><text x="400" y="262">VENDEDORA</text><text x="640" y="262">0010 - LOJA CENTRO</text></g><rect x="880" y="238" width="210" height="36" rx="18" fill="#dafbe1"/><text x="985" y="262" font-size="16" font-weight="600" text-anchor="middle" fill="#1a7f37">Foto aprovada</text>
+<path d="M60 288h1080" stroke="#d0d7de"/><g font-size="18" fill="#1f2328"><text x="90" y="328">BRUNO TESTE LIMA</text><text x="400" y="328">AUDITOR</text><text x="640" y="328">0001 - MATRIZ</text></g><rect x="880" y="304" width="210" height="36" rx="18" fill="#dafbe1"/><text x="985" y="328" font-size="16" font-weight="600" text-anchor="middle" fill="#1a7f37">Foto aprovada</text>
+<path d="M60 354h1080" stroke="#d0d7de"/><g font-size="18" fill="#1f2328"><text x="90" y="394">CARLA MODELO DIAS</text><text x="400" y="394">OPERADORA DE LOJA</text><text x="640" y="394">0012 - LOJA NORTE</text></g><rect x="880" y="370" width="210" height="36" rx="18" fill="#fff8c5"/><text x="985" y="394" font-size="16" font-weight="600" text-anchor="middle" fill="#9a6700">Pedir nova foto</text>
+<path d="M60 420h1080" stroke="#d0d7de"/><g font-size="18" fill="#1f2328"><text x="90" y="460">DIEGO FICTÍCIO ROCHA</text><text x="400" y="460">GERENTE</text><text x="640" y="460">0015 - LOJA SUL</text></g><rect x="880" y="436" width="210" height="36" rx="18" fill="#ddf4ff"/><text x="985" y="460" font-size="16" font-weight="600" text-anchor="middle" fill="#0969da">Confirmar com o RH</text>
+<text x="600" y="536" font-size="16" text-anchor="middle" fill="#e4dbf3">Ilustração com dados fictícios</text>
+</svg>
