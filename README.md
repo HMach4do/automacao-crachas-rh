@@ -49,7 +49,6 @@ flowchart TD
 - Dúvidas enviadas a uma pessoa do RH, sem alterar o dado
 - Pedido à gráfica a cada 20 crachás, com planilha pronta e proteção contra envio duplicado
 - Lembrete semanal do relatório de funcionários
-- Uso apenas das colunas necessárias, sem salário nem data de nascimento
 
 ## Tecnologias
 
