@@ -12,7 +12,8 @@ const CONFIG = {
   NOME_REMETENTE: 'RH Empresa Exemplo',
   TELEFONE: '',
   ASSUNTO: 'Precisamos de uma nova foto para o seu crachá',
-  ASSUNTO_OK: 'Recebemos a sua solicitação de crachá'
+  ASSUNTO_OK: 'Sua solicitação de crachá foi aprovada',
+  ASSUNTO_RECUSA: 'Sua solicitação de crachá não foi aprovada'
 };
 
 // Motivos aceitos na coluna "Motivo". Pode usar mais de um, separado por vírgula.
@@ -72,7 +73,7 @@ function enviarAgora() {
 
 // Roda a cada 10 minutos.
 function enviarAvisosPendentes() {
-  const enviados = enviarAvisosFoto_(); // resposta sobre a foto para quem pediu
+  const enviados = enviarAvisosFoto_(); // aprovado ou não, e por quê, para quem pediu
   solicitarCrachas_();                  // lote completo vai para a gráfica
   perguntarDuvidas_();                  // casos em dúvida vão para uma pessoa
   pedirRelatorio_();                    // relatório semanal do ERP
@@ -86,7 +87,7 @@ function enviarAvisosFoto_() {
     const aba = prepararAba_();
     const ultima = aba.getLastRow();
     if (ultima < 2) return 0;
-    const avisos = aba.getRange(2, 1, ultima - 1, 4).getDisplayValues();
+    const avisos = aba.getRange(2, 1, ultima - 1, 5).getDisplayValues();
     if (!avisos.some(precisaEnviar_)) return 0;
 
     const pedidos = lerPedidos_();
@@ -95,12 +96,12 @@ function enviarAvisosFoto_() {
       if (!precisaEnviar_(avisos[i])) continue;
       const situacao = aba.getRange(i + 2, 4);
       const pedido = pedidos[chave_(avisos[i][0], avisos[i][1])] || pedidos[avisos[i][0].trim()];
-      const fotoBoa = normalizar_(avisos[i][2]) === 'OK';
+      const resposta = decidirResposta_(avisos[i]);
       const motivos = traduzirMotivos_(avisos[i][2]);
 
       if (!pedido) { situacao.setValue('Não enviado: pedido não encontrado'); continue; }
-      if ((pedido.status === 'Falta Dados') === fotoBoa) { situacao.setValue('Não enviado: status mudou'); continue; }
-      if (!fotoBoa && !motivos) { situacao.setValue('Não enviado: motivo não reconhecido'); continue; }
+      if ((pedido.status === 'Falta Dados') === (resposta === 'APROVADA')) { situacao.setValue('Não enviado: status mudou'); continue; }
+      if (resposta === 'FOTO' && !motivos) { situacao.setValue('Não enviado: motivo não reconhecido'); continue; }
       if (!emailValido_(pedido.email)) { situacao.setValue('Não enviado: sem e-mail válido'); continue; }
       if (MailApp.getRemainingDailyQuota() < 1) break; // tenta de novo depois
 
@@ -108,7 +109,8 @@ function enviarAvisosFoto_() {
       situacao.setValue('Enviando');
       SpreadsheetApp.flush();
       try {
-        if (fotoBoa) enviarConfirmacao_(pedido.email, pedido.nome);
+        if (resposta === 'APROVADA') enviarConfirmacao_(pedido.email, pedido.nome);
+        else if (resposta !== 'FOTO') enviarRecusa_(pedido.email, pedido.nome, resposta, avisos[i][4]);
         else enviarEmail_(pedido.email, pedido.nome, motivos);
         situacao.setValue('Enviado em ' +
           Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm'));
@@ -130,7 +132,18 @@ function avisar_(mensagem) {
 }
 
 function precisaEnviar_(aviso) {
-  return aviso[0].trim() !== '' && aviso[3].trim() === '' && normalizar_(aviso[2]) !== 'DUVIDA';
+  return aviso[0].trim() !== '' && aviso[3].trim() === '' && decidirResposta_(aviso) !== '';
+}
+
+// Só aprova com a foto E os dados conferidos. Vazio = ainda não dá para responder à pessoa.
+function decidirResposta_(aviso) {
+  const foto = normalizar_(aviso[2]);
+  const dados = normalizar_(aviso[4]);
+  if (foto === '' || foto === 'DUVIDA' || foto === 'NOVA FOTO') return '';
+  if (foto !== 'OK') return 'FOTO';
+  if (/^(OK|CONFIRMADO)$/.test(dados)) return 'APROVADA';
+  if (/^NAO CADASTRADO/.test(dados)) return 'CADASTRO';
+  return /^NAO APROVADO: ?\S/.test(dados) ? 'OUTRO' : '';
 }
 
 function enviarEmail_(para, nome, motivos) {
@@ -139,13 +152,14 @@ function enviarEmail_(para, nome, motivos) {
   const corpo = [
     'Oi, ' + saudacao + '. Tudo bem?',
     '',
-    'Aqui é do RH da Empresa Exemplo. Identificamos que você solicitou o seu crachá, porém a foto enviada não ficou apropriada para a impressão.',
+    'Aqui é do RH da Empresa Exemplo. Conferimos a sua solicitação de crachá, e ela ainda não foi aprovada, porque a foto enviada não ficou apropriada para a impressão.',
     '',
     'O que aconteceu:',
     motivos.map(function (m) { return '- ' + m + ';'; }).join('\n').replace(/;$/, '.'),
     '',
-    'Para continuarmos com o seu crachá, preencha o formulário novamente com uma nova foto:',
-    CONFIG.LINK_FORMULARIO,
+    'Para continuarmos com o seu crachá, responda este e-mail com a nova foto em anexo. Use este mesmo endereço de e-mail, para sabermos que a foto é sua.',
+    '',
+    'Se preferir, preencha o formulário novamente: ' + CONFIG.LINK_FORMULARIO,
     '',
     'A foto segue as mesmas regras de uma foto 3x4:',
     '- de frente, olhando para a câmera, com a cabeça reta;',
@@ -158,7 +172,7 @@ function enviarEmail_(para, nome, motivos) {
     '',
     'O fundo não precisa ser branco: nós ajustamos isso na impressão.',
     '',
-    'Assim que recebermos a nova foto, seguimos com a impressão. Se tiver alguma dúvida, é só responder este e-mail.',
+    'Assim que conferirmos a nova foto, respondemos por aqui. Se tiver alguma dúvida, é só responder este e-mail.',
     '',
     'Atenciosamente,',
     '',
@@ -176,7 +190,7 @@ function enviarConfirmacao_(para, nome) {
   const corpo = [
     'Oi, ' + primeiro.charAt(0).toUpperCase() + primeiro.slice(1) + '. Tudo bem?',
     '',
-    'Aqui é do RH da Empresa Exemplo. Recebemos a sua solicitação de crachá, e a sua foto está aprovada!',
+    'Aqui é do RH da Empresa Exemplo. Conferimos os seus dados, e a sua solicitação de crachá foi aprovada!',
     '',
     'Agora vamos dar andamento ao pedido. Nas próximas semanas, o crachá chegará no seu local de trabalho. Você não precisa preencher o formulário de novo.',
     '',
@@ -189,6 +203,33 @@ function enviarConfirmacao_(para, nome) {
   ].concat(CONFIG.TELEFONE ? ['Contato: ' + CONFIG.TELEFONE] : []).join('\n');
   MailApp.sendEmail({
     to: para, subject: CONFIG.ASSUNTO_OK, body: corpo,
+    name: CONFIG.NOME_REMETENTE, replyTo: CONFIG.RESPONDER_PARA
+  });
+}
+
+// Só sai depois que uma pessoa do RH responde que o crachá não deve ser feito.
+function enviarRecusa_(para, nome, tipo, dados) {
+  const primeiro = nome.trim().split(/\s+/)[0].toLowerCase();
+  const cadastro = tipo === 'CADASTRO';
+  const motivo = cadastro ? 'não encontramos o seu cadastro no sistema de funcionários da empresa'
+    : dados.replace(/^[^:]*:\s*/, '').trim().replace(/\.$/, '');
+  const corpo = [
+    'Oi, ' + primeiro.charAt(0).toUpperCase() + primeiro.slice(1) + '. Tudo bem?',
+    '',
+    'Aqui é do RH da Empresa Exemplo. Conferimos a sua solicitação de crachá, e ela não foi aprovada.',
+    '',
+    'O motivo:',
+    '- ' + motivo + '.',
+    ''
+  ].concat(cadastro ? [
+    'O que fazer:',
+    '- se você digitou o nome ou o CPF errado, preencha o formulário novamente: ' + CONFIG.LINK_FORMULARIO,
+    '- se os dados estão certos, fale com o seu gestor ou responda este e-mail, para verificarmos o seu cadastro.'
+  ] : ['Se tiver alguma dúvida, é só responder este e-mail.'], [
+    '', 'Atenciosamente,', '', 'Recursos Humanos', 'Empresa Exemplo'
+  ]).join('\n');
+  MailApp.sendEmail({
+    to: para, subject: CONFIG.ASSUNTO_RECUSA, body: corpo,
     name: CONFIG.NOME_REMETENTE, replyTo: CONFIG.RESPONDER_PARA
   });
 }

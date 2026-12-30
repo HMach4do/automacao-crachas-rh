@@ -49,10 +49,23 @@ function criar(quantidade, agora = '2027-01-05T10:00:00-03:00', emissao = '04/01
   };
   vm.createContext(ctx);
   const src = path.join(__dirname, '../src');
-  for (const f of fs.readdirSync(src)) vm.runInContext(fs.readFileSync(path.join(src, f), 'utf8'), ctx);
+  for (const f of fs.readdirSync(src).filter(f => f.endsWith('.gs'))) vm.runInContext(fs.readFileSync(path.join(src, f), 'utf8'), ctx);
   mundo.rodar = () => ctx.enviarAvisosPendentes();
   return mundo;
 }
+
+test('só aprova quando a foto e os dados estão conferidos', () => {
+  const casos = [['OK', 'OK', '', /foi aprovada/], ['OK', 'Aguardando lista: x', ''], ['OK', 'Verificar: x', ''], ['NOVA FOTO', 'OK', ''],
+    ['ESCURA', 'Aguardando lista: x', 'Falta Dados', /nova foto/], ['OK', 'Não cadastrado: x', 'Falta Dados', /não foi aprovada/]];
+  casos.forEach(([foto, dados, status, assunto]) => {
+    const m = criar(1);
+    m.pedidos[1][1] = status;
+    m.avisos[1] = ['c0', 'PESSOA 0', foto, '', dados, '', 'Perguntado'];
+    m.rodar(); m.rodar();
+    assert.equal(m.emails.length, assunto ? 1 : 0, foto + ' + ' + dados);
+    if (assunto) assert.match(m.emails[0].subject, assunto);
+  });
+});
 
 test('com 19 pedidos prontos, nada vai para a gráfica', () => {
   const m = criar(19); m.rodar();

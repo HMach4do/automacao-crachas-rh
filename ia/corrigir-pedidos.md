@@ -11,7 +11,7 @@ Instruções usadas em uma tarefa agendada de um assistente de IA com acesso à 
 
 ## Passos
 
-1. Ler os pedidos sem status que ainda não foram avaliados e os que ficaram como "Verificar".
+1. Ler os pedidos sem status que ainda não foram avaliados e os que ficaram como "Verificar" ou "Aguardando lista".
 2. Cruzar com a base de funcionários pelo CPF e, se não achar, pelo nome.
 3. Corrigir:
    - nome em maiúsculas, com a grafia do sistema;
@@ -25,7 +25,8 @@ Instruções usadas em uma tarefa agendada de um assistente de IA com acesso à 
 
 ## Quando perguntar
 
-- A pessoa consta como desligada ou não está na base.
+- A pessoa consta como desligada.
+- A pessoa continua fora da base depois da lista de segunda-feira. Antes disso, o pedido só espera, porque ela pode ter sido admitida há pouco.
 - A filial do pedido é diferente da registrada no sistema.
 - O CPF pertence a alguém com outro nome.
 - Existe outro pedido em aberto da mesma pessoa.

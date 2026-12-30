@@ -33,9 +33,15 @@ flowchart TD
     B --> D[IA corrige os dados e avalia a foto]
     C --> D
     D -->|Foto ruim| E[E-mail pede nova foto]
+    E -->|Resposta com a foto em anexo| D
+    D -->|Não está na base| L[Espera a lista de segunda]
+    L -->|Continua sem aparecer| F
+    L -->|Apareceu| D
     D -->|Dúvida| F[Uma pessoa do RH decide]
-    D -->|Tudo certo| H{20 pedidos prontos?}
-    F --> H
+    D -->|Tudo certo| M[E-mail de solicitação aprovada]
+    F -->|Confirmado| M
+    F -->|Não aprovado| N[E-mail explica o motivo]
+    M --> H{20 pedidos prontos?}
     H -->|Sim| J[Confere de novo com a base]
     J -->|Divergência| F
     J -->|Tudo certo| K[Envia a planilha à gráfica]
@@ -45,8 +51,10 @@ flowchart TD
 
 - Correção de nome, matrícula, cargo e filial a partir da base do ERP
 - Avaliação da qualidade da foto, sem reconhecimento facial
-- E-mail automático com o motivo quando a foto não serve
-- Dúvidas enviadas a uma pessoa do RH, sem alterar o dado
+- Resposta ao funcionário só depois de conferir a foto e os dados, com o motivo quando não é aprovada
+- Foto nova enviada na resposta do e-mail e trocada sozinha na planilha
+- Dúvidas enviadas a uma pessoa do RH, que resolve respondendo o e-mail
+- Espera pela lista semanal antes de questionar quem ainda não aparece no sistema
 - Pedido à gráfica a cada 20 crachás, com planilha pronta e proteção contra envio duplicado
 - Lembrete semanal do relatório de funcionários
 
@@ -67,7 +75,7 @@ cd automacao-crachas-rh
 node --test
 ```
 
-Para usar na planilha, copie os arquivos de `src` para **Extensões > Apps Script**, troque os e-mails e IDs de exemplo e ligue o envio pelo menu **Crachás**.
+Para usar na planilha, copie os arquivos de `src` para **Extensões > Apps Script**, troque os e-mails e IDs de exemplo e ligue o envio pelo menu **Crachás**. A pasta `src/foto-por-email` é um projeto separado do Apps Script: execute a função `ligar` uma vez.
 
 > Repositório de portfólio: nomes, e-mails e IDs são fictícios. Código desenvolvido com apoio de IA (Claude).
 

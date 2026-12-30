@@ -142,14 +142,15 @@ function textoDuvidas_(duvidas, link) {
     if (d.foto) texto.push('   A foto serve para o crachá? ' + d.foto);
     texto.push('');
   });
-  texto.push('Como confirmar, na planilha: ' + link);
+  texto.push('Para confirmar, basta responder este e-mail, com o número de cada dúvida. A resposta é lida sozinha. Se algo não ficar claro, perguntamos de novo por aqui.');
   if (duvidas.some(function (d) { return d.dados; })) {
-    texto.push('- Dados: corrija a linha da pessoa, se precisar. Depois, na aba "Avisos de foto", escreva CONFIRMADO na coluna "Dados do pedido".');
+    texto.push('- Dados certos: escreva "1) certo". Se algo mudou, escreva só o que muda, por exemplo "1) a filial certa é 0025".');
+    texto.push('- Se a pessoa não é funcionária, escreva "1) não é funcionária". Se o crachá não deve ser feito por outro motivo, escreva qual é.');
   }
   if (duvidas.some(function (d) { return d.foto; })) {
-    texto.push('- Foto boa: na aba "Avisos de foto", troque DUVIDA por OK na coluna "Motivo".');
-    texto.push('- Foto ruim: coloque Falta Dados no STATUS da pessoa e troque DUVIDA pelo motivo, por exemplo ESCURA ou TREMIDA. Ela recebe o pedido de uma nova foto.');
+    texto.push('- Foto: escreva "1) a foto serve" ou "1) a foto não serve, está escura".');
   }
+  texto.push('Se preferir, a planilha está aqui: ' + link);
   return texto.concat(['', 'Agradecemos a ajuda!', '', 'Recursos Humanos', 'Empresa Exemplo']).join('\n');
 }
 
